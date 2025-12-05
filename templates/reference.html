@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Quick Reference - Python for Java Developers{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reference-content {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .reference-content h1 {
+        color: #667eea;
+        margin-bottom: 1.5rem;
+    }
+    
+    .reference-content h2 {
+        color: #2d3748;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .reference-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+    }
+    
+    .reference-content th,
+    .reference-content td {
+        padding: 0.75rem;
+        text-align: left;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .reference-content th {
+        background: #f7fafc;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .reference-content tr:hover {
+        background: #f7fafc;
+    }
+    
+    .reference-content ul {
+        margin-left: 2rem;
+        margin-top: 0.5rem;
+    }
+    
+    .reference-content li {
+        margin: 0.5rem 0;
+    }
+    
+    .reference-content pre {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 1rem;
+        border-radius: 6px;
+        overflow-x: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/" class="btn" style="background: #718096; margin-bottom: 2rem;">← Back to Lessons</a>
+
+<div class="reference-content">
+    {{ content|safe }}
+</div>
+{% endblock %}

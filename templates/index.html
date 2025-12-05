@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom: 1rem; color: #667eea;">Welcome! 👋</h2>
+    <p style="margin-bottom: 1rem;">
+        This interactive tutorial is designed specifically for Java developers learning Python. 
+        Each lesson includes runnable examples and hands-on exercises.
+    </p>
+    <p>
+        Click on any lesson below to get started, or check out the 
+        <a href="/reference" style="color: #667eea;">Quick Reference</a> for a Java-to-Python cheat sheet.
+    </p>
+</div>
+
+<h2 style="margin-bottom: 1.5rem; color: #2d3748;">Lessons</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    {% for lesson in lessons %}
+    <div class="card" style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" 
+         onclick="window.location.href='/lesson/{{ lesson.id }}'">
+        <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+            <div style="background: #667eea; color: white; width: 40px; height: 40px; border-radius: 50%; 
+                        display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 1rem;">
+                {{ lesson.id }}
+            </div>
+            <h3 style="color: #2d3748;">{{ lesson.title }}</h3>
+        </div>
+        <p style="color: #718096; margin-left: 56px;">{{ lesson.description }}</p>
+        <div style="margin-top: 1rem; margin-left: 56px;">
+            <a href="/lesson/{{ lesson.id }}" class="btn" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                Start Lesson →
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);">
+    <h3 style="margin-bottom: 0.5rem;">💡 Pro Tips</h3>
+    <ul style="margin-left: 1.5rem; color: #4a5568;">
+        <li>Run the examples in each lesson to see Python in action</li>
+        <li>Try modifying the code and running it again</li>
+        <li>Complete the exercises at the end of each lesson</li>
+        <li>Use the Quick Reference for side-by-side Java/Python comparisons</li>
+    </ul>
+</div>
+{% endblock %}

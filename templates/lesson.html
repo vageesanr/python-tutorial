@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Lesson {{ lesson.id }}: {{ lesson.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .lesson-nav {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+    }
+    
+    .code-editor {
+        background: #2d3748;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    
+    .code-editor-header {
+        background: #1a202c;
+        padding: 0.75rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #4a5568;
+    }
+    
+    .code-editor-title {
+        color: #e2e8f0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    textarea {
+        width: 100%;
+        min-height: 400px;
+        background: #2d3748;
+        color: #e2e8f0;
+        border: none;
+        padding: 1rem;
+        font-family: 'Monaco', 'Menlo', monospace;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        resize: vertical;
+    }
+    
+    textarea:focus {
+        outline: none;
+    }
+    
+    .output-panel {
+        background: #1a202c;
+        color: #e2e8f0;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-top: 1rem;
+        min-height: 100px;
+        font-family: 'Monaco', 'Menlo', monospace;
+        font-size: 0.9rem;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    
+    .output-panel.error {
+        color: #fc8181;
+    }
+    
+    .output-panel.success {
+        color: #68d391;
+    }
+    
+    .loading {
+        opacity: 0.6;
+    }
+    
+    .section {
+        margin: 2rem 0;
+    }
+    
+    .section h3 {
+        color: #667eea;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lesson-nav">
+    <a href="/" class="btn" style="background: #718096;">← Back to Lessons</a>
+    <div>
+        {% if lesson.id > 1 %}
+        <a href="/lesson/{{ lesson.id - 1 }}" class="btn" style="background: #718096; margin-right: 0.5rem;">← Previous</a>
+        {% endif %}
+        {% if lesson.id < lessons|length %}
+        <a href="/lesson/{{ lesson.id + 1 }}" class="btn">Next →</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h1 style="color: #2d3748; margin-bottom: 0.5rem;">Lesson {{ lesson.id }}: {{ lesson.title }}</h1>
+    <p style="color: #718096; font-size: 1.1rem;">{{ lesson.description }}</p>
+</div>
+
+<div class="section">
+    <div class="card">
+        <h3>📝 Interactive Code Editor</h3>
+        <p style="color: #718096; margin-bottom: 1rem;">
+            Edit the code below and click "Run Code" to see the output. Try modifying the examples!
+        </p>
+        
+        <div class="code-editor">
+            <div class="code-editor-header">
+                <span class="code-editor-title">{{ lesson.file }}</span>
+                <button class="btn btn-secondary" onclick="runCode()" id="runBtn">▶ Run Code</button>
+            </div>
+            <textarea id="codeEditor">{{ content }}</textarea>
+        </div>
+        
+        <div id="outputPanel" class="output-panel" style="display: none;">
+            <strong>Output:</strong><br>
+            <div id="output"></div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);">
+    <h3>💡 Tips for This Lesson</h3>
+    <ul style="margin-left: 1.5rem; color: #4a5568;">
+        <li>Run the full lesson code first to see all examples</li>
+        <li>Try running individual sections by selecting and copying them</li>
+        <li>Modify values and see how the output changes</li>
+        <li>Complete the exercises at the bottom of the code</li>
+        <li>Compare with Java syntax in the comments</li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function runCode() {
+        const code = document.getElementById('codeEditor').value;
+        const outputPanel = document.getElementById('outputPanel');
+        const output = document.getElementById('output');
+        const runBtn = document.getElementById('runBtn');
+        
+        // Show loading state
+        runBtn.disabled = true;
+        runBtn.textContent = '⏳ Running...';
+        outputPanel.style.display = 'block';
+        outputPanel.className = 'output-panel loading';
+        output.textContent = 'Executing code...';
+        
+        try {
+            const response = await fetch('/run', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ code: code })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                outputPanel.className = 'output-panel success';
+                output.textContent = result.output || 'Code executed successfully (no output)';
+                if (result.error) {
+                    output.textContent += '\n\nWarnings:\n' + result.error;
+                }
+            } else {
+                outputPanel.className = 'output-panel error';
+                output.textContent = 'Error:\n' + result.error;
+                if (result.output) {
+                    output.textContent += '\n\nOutput before error:\n' + result.output;
+                }
+            }
+        } catch (error) {
+            outputPanel.className = 'output-panel error';
+            output.textContent = 'Failed to execute code: ' + error.message;
+        } finally {
+            runBtn.disabled = false;
+            runBtn.textContent = '▶ Run Code';
+        }
+    }
+    
+    // Keyboard shortcut: Ctrl/Cmd + Enter to run
+    document.getElementById('codeEditor').addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            runCode();
+        }
+    });
+</script>
+{% endblock %}
